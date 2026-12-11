@@ -3,18 +3,29 @@ name: Build APK
 on:
   push:
     paths:
-      - 'Lab-Task-04/**'
+      - '**/gradlew'
+      - '**/*.kt'
       - '.github/workflows/build.yml'
   workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: Lab-Task-04
     steps:
       - uses: actions/checkout@v4
+
+      - name: Find the Android project folder
+        run: |
+          echo "Files in the repository root:"
+          ls -la
+          GRADLEW=$(find . -name gradlew -not -path './.git/*' | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew was not found anywhere in the repository. The project files were not uploaded."
+            exit 1
+          fi
+          DIR=$(dirname "$GRADLEW")
+          echo "Project folder found: $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -23,24 +34,37 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          build-root-directory: Lab-Task-04
+          build-root-directory: ${{ env.PROJECT_DIR }}
 
       - name: Make gradlew executable
+        working-directory: ${{ env.PROJECT_DIR }}
         run: chmod +x gradlew
 
       - name: Run unit tests and build debug APK
+        working-directory: ${{ env.PROJECT_DIR }}
         run: ./gradlew testDebugUnitTest assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: app-debug-apk
-          path: Lab-Task-04/app/build/outputs/apk/debug/app-debug.apk
+          path: ${{ env.PROJECT_DIR }}/app/build/outputs/apk/debug/app-debug.apk
 
   screenshots:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - name: Find the Android project folder
+        run: |
+          GRADLEW=$(find . -name gradlew -not -path './.git/*' | head -n 1)
+          if [ -z "$GRADLEW" ]; then
+            echo "ERROR: gradlew was not found anywhere in the repository."
+            exit 1
+          fi
+          DIR=$(dirname "$GRADLEW")
+          echo "Project folder found: $DIR"
+          echo "PROJECT_DIR=$DIR" >> "$GITHUB_ENV"
 
       - uses: actions/setup-java@v4
         with:
@@ -49,7 +73,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          build-root-directory: Lab-Task-04
+          build-root-directory: ${{ env.PROJECT_DIR }}
 
       - name: Enable KVM (fast emulator)
         run: |
@@ -58,7 +82,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
 
       - name: Make gradlew executable
-        run: chmod +x Lab-Task-04/gradlew
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: chmod +x gradlew
 
       - name: Run the app on an emulator and take screenshots
         uses: reactivecircus/android-emulator-runner@v2
@@ -68,7 +93,7 @@ jobs:
           target: google_apis
           profile: pixel_6
           disable-animations: true
-          working-directory: Lab-Task-04
+          working-directory: ${{ env.PROJECT_DIR }}
           script: |
             ./gradlew installDebug installDebugAndroidTest
             adb shell am instrument -w -r com.example.bookcatalogue.test/androidx.test.runner.AndroidJUnitRunner
@@ -81,4 +106,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: screenshots
-          path: Lab-Task-04/screenshots/*.png
+          path: ${{ env.PROJECT_DIR }}/screenshots/*.png
