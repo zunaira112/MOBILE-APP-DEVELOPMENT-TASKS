@@ -4,7 +4,7 @@
 Mobile Application Development Lab · Seventh Semester · Session 2023-27 (SE)
 Lab Instructor: Engr. Fahad Nisar
 
-**Name:** ____________________  **Roll No:** ____________________
+**Name:** Zunaira Murtaza_  **Roll No:** 2023-SE-09
 
 A searchable, filterable and sortable book catalogue built with **Kotlin** and **Jetpack Compose** (Material 3).
 It uses an immutable `data class`, collection operations, a `LazyColumn` with stable keys, hoisted state and an empty state.
