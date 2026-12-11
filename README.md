@@ -75,11 +75,11 @@ Why 6 books at step 4: "an" appears in Algorithms Explained (Nadia Rehm**an**), 
 
 Tick after running the app on an emulator / device:
 
-- [ ] Full list shows 12 books in Title A to Z order
-- [ ] Search, category chips and sort work together
-- [ ] Add / Remove marks stay after searching, filtering, sorting and rotating the screen
-- [ ] An expanded card stays expanded on the same book after filter / sort
-- [ ] Empty state appears for `zz`; Clear filters keeps sort and reading list
+- [ X ] Full list shows 12 books in Title A to Z order
+- [ X ] Search, category chips and sort work together
+- [ X ] Add / Remove marks stay after searching, filtering, sorting and rotating the screen
+- [ X ] An expanded card stays expanded on the same book after filter / sort
+- [ X ] Empty state appears for `zz`; Clear filters keeps sort and reading list
 
 ## Screenshots
 
